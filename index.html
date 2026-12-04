@@ -339,6 +339,34 @@ return m;
 }
 
 async function registerStudent(){
+isRegistering = true;
+try{
+let name=$('regName').value.trim(),username=$('regUsername').value.trim().toLowerCase();
+let password=$('regPassword').value,phone=$('regPhone').value.trim();
+let institute=$('regInstitute').value,year=$('regYear').value;
+
+if(!name||!username||!password||!phone||!institute||!year)throw Error('يرجى تعبئة جميع الحقول.');
+if(password.length<6)throw Error('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
+if(!/^[a-z0-9._-]+$/.test(username))throw Error('اسم المستخدم يجب أن يكون بالإنجليزية دون مسافات.');
+
+let email=studentEmail(username);
+let cred=await auth.createUserWithEmailAndPassword(email,password);
+
+await db.collection('registrationRequests').doc(cred.user.uid).set({
+uid:cred.user.uid,name,username,phone,institute,year,active:false,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+await auth.signOut();
+showMsg('authMsg','تم إرسال طلبك بنجاح. انتظر موافقة المدير.','success');
+showAuth('login');
+
+}catch(e){
+showMsg('authMsg',friendly(e),'error');
+}finally{
+isRegistering = false;
+}
+}
 try{
 let name=$('regName').value.trim(),username=$('regUsername').value.trim().toLowerCase();
 let password=$('regPassword').value,phone=$('regPhone').value.trim();
