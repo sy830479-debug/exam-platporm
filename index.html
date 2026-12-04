@@ -300,6 +300,7 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 const WA='963935706565';
 let currentUser=null,currentProfile=null,isAdmin=false;
+let isRegistering = false;
 let currentGroup=null,currentExam=null,currentExamId=null;
 let questionTotal=0,questionBuffer=[],quizQuestions=[],quizAnswers={};
 let quizTimer=null,quizEndTime=0;
