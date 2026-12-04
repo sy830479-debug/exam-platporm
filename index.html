@@ -387,7 +387,6 @@ async function logout(){
 if(quizTimer)clearInterval(quizTimer);
 await auth.signOut();
 }
-}
 auth.onAuthStateChanged(async user=>{
 currentUser=user;currentProfile=null;isAdmin=false;
 $('authBox').classList.remove('hidden');
