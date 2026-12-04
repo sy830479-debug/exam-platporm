@@ -399,8 +399,6 @@ message+' | رمز الخطأ: '+(e.code||'غير معروف'),
 'error'
 );
 }
-                          }
-}
 async function logout(){
 if(quizTimer)clearInterval(quizTimer);
 await auth.signOut();
