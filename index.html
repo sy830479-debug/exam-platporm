@@ -3,126 +3,540 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title> منصة الاختبارات_ د.ليث السيد </title>
+<title>منصة الاختبارات الإلكترونية - د. ليث السيد</title>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{
-margin:0;font-family:Arial,sans-serif;
-background:#f1f5f9;color:#172554;
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ color:#172554;
 }
 header{
-background:#123b65;color:white;
-padding:25px;text-align:center;
+ background:#123b65;
+ color:white;
+ padding:25px 15px;
+ text-align:center;
 }
 header h1{margin:0 0 8px}
-main{
-max-width:430px;margin:35px auto;
-padding:20px;
-}
+main{max-width:850px;margin:25px auto;padding:15px}
 .card{
-background:white;padding:25px;
-border-radius:15px;
-box-shadow:0 4px 18px #0001;
+ background:white;
+ padding:22px;
+ margin-bottom:18px;
+ border-radius:14px;
+ box-shadow:0 4px 18px #0001;
 }
-h2{text-align:center;color:#123b65}
-input{
-width:100%;padding:14px;margin:9px 0;
-border:1px solid #cbd5e1;border-radius:8px;
-font-size:16px;
+h2{color:#123b65;text-align:center}
+input,textarea{
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ border:1px solid #cbd5e1;
+ border-radius:8px;
+ font-size:16px;
+ font-family:Arial;
 }
+textarea{min-height:180px;resize:vertical}
 button{
-width:100%;padding:14px;margin-top:12px;
-border:0;border-radius:8px;
-background:#1765a5;color:white;
-font-size:16px;cursor:pointer;
+ padding:13px 18px;
+ margin:6px 3px;
+ border:0;
+ border-radius:8px;
+ background:#1765a5;
+ color:white;
+ font-size:15px;
+ cursor:pointer;
 }
 button.secondary{background:#64748b}
-#message{text-align:center;margin-top:15px}
-#dashboard{display:none}
-footer{text-align:center;color:#64748b;margin:30px}
+button.danger{background:#b42318}
+button:disabled{opacity:.6}
+.hidden{display:none!important}
+.message{text-align:center;margin:12px 0}
+.exam-item{
+ border:1px solid #dbe3ed;
+ border-radius:10px;
+ padding:15px;
+ margin:12px 0;
+}
+.question{
+ padding:15px 0;
+ border-bottom:1px solid #e2e8f0;
+}
+.option{
+ display:block;
+ padding:9px;
+ margin:7px 0;
+ background:#f1f5f9;
+ border-radius:7px;
+}
+.muted{color:#64748b;font-size:14px}
+footer{text-align:center;color:#64748b;padding:20px}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>منصة الاختبارات الإلكترونية</h1>
-<p>اختبر معلوماتك وطور مستواك</p>
+ <h1>منصة الاختبارات الإلكترونية</h1>
+ <p>اختبر معلوماتك وطور مستواك</p>
+ <p>إعداد د. ليث السيد</p>
 </header>
 
 <main>
-<div class="card" id="loginBox">
-<h2>تسجيل الدخول</h2>
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-<button onclick="login()">دخول إلى المنصة</button>
-<button class="secondary" onclick="register()">إنشاء حساب طالب جديد</button>
-<p id="message"></p>
-</div>
 
-<div class="card" id="dashboard">
-<h2>أهلاً بك في المنصة</h2>
-<p id="userEmail"></p>
-<p>سيتم عرض الاختبارات المتاحة لك هنا.</p>
-<button onclick="logout()">تسجيل الخروج</button>
-</div>
+<!-- تسجيل الدخول -->
+<section class="card" id="loginBox">
+ <h2>تسجيل الدخول</h2>
+ <input id="username" placeholder="اسم المستخدم أو البريد الإلكتروني">
+ <input id="password" type="password" placeholder="كلمة المرور">
+ <button id="loginBtn" style="width:100%">دخول إلى المنصة</button>
+ <p id="loginMessage" class="message"></p>
+ <p class="muted">الطلاب يدخلون باسم المستخدم وكلمة المرور المخصصة لهم.</p>
+</section>
+
+<!-- لوحة المدير -->
+<section id="adminPanel" class="hidden">
+ <div class="card">
+  <h2>لوحة تحكم المدير</h2>
+  <p>أهلاً بك في لوحة إدارة الاختبارات.</p>
+  <button id="logoutAdmin" class="secondary">تسجيل الخروج</button>
+ </div>
+
+ <div class="card">
+  <h2>إضافة اختبار جديد</h2>
+  <input id="examTitle" placeholder="اسم الاختبار">
+  <input id="examDescription" placeholder="وصف الاختبار">
+  <input id="examDuration" type="number" min="1" placeholder="مدة الاختبار بالدقائق">
+
+  <p><b>الأسئلة:</b></p>
+  <p class="muted">
+   اكتب كل سؤال في سطر مستقل، وافصل البيانات بعلامة | 
+   <br>
+   السؤال | الخيار الأول | الخيار الثاني | الخيار الثالث | الخيار الرابع | رقم الإجابة الصحيحة
+   <br>
+   مثال:
+   <br>
+   ما عدد أسنان الإنسان الدائمة؟ | 28 | 30 | 32 | 36 | 3
+  </p>
+
+  <textarea id="examQuestions" placeholder="اكتب الأسئلة هنا..."></textarea>
+  <button id="createExam" style="width:100%">حفظ الاختبار</button>
+  <p id="adminMessage" class="message"></p>
+ </div>
+
+ <div class="card">
+  <h2>الاختبارات الموجودة</h2>
+  <div id="adminExams">جاري التحميل...</div>
+ </div>
+
+ <div class="card">
+  <h2>نتائج الطلاب</h2>
+  <div id="adminResults">جاري التحميل...</div>
+ </div>
+</section>
+
+<!-- لوحة الطالب -->
+<section id="studentPanel" class="hidden">
+ <div class="card">
+  <h2>أهلاً بك في المنصة</h2>
+  <p id="studentName"></p>
+  <button id="logoutStudent" class="secondary">تسجيل الخروج</button>
+ </div>
+
+ <div class="card" id="studentExamsBox">
+  <h2>الاختبارات المتاحة</h2>
+  <div id="studentExams">جاري تحميل الاختبارات...</div>
+ </div>
+
+ <div class="card hidden" id="quizBox">
+  <h2 id="quizTitle"></h2>
+  <div id="quizQuestions"></div>
+  <button id="submitQuiz" style="width:100%">إنهاء الاختبار وتسليم الإجابات</button>
+  <button id="backToExams" class="secondary" style="width:100%">العودة للاختبارات</button>
+  <p id="quizMessage" class="message"></p>
+ </div>
+
+ <div class="card">
+  <h2>نتائجي</h2>
+  <div id="studentResults">جاري تحميل النتائج...</div>
+ </div>
+</section>
+
 </main>
 
 <footer>منصة الاختبارات الإلكترونية © 2026</footer>
 
 <script>
-// ضع بيانات Firebase الخاصة بمشروعك هنا
+// إعدادات Firebase الخاصة بمشروعك
 const firebaseConfig = {
-  apiKey: "AIzaSyBnv4KjL7giA5sMQrd1KuINGsjd2VOnwWo",
-  authDomain: "laith-exams.firebaseapp.com",
-  projectId: "laith-exams",
-  storageBucket: "laith-exams.firebasestorage.app",
-  messagingSenderId: "770699457346",
-  appId: "1:770699457346:web:72f5dda1d7401069c38edb"
+ apiKey: "AIzaSyBnv4KjL7giA5sMQrd1KuINGsjd2VOnwWo",
+ authDomain: "laith-exams.firebaseapp.com",
+ projectId: "laith-exams",
+ storageBucket: "laith-exams.firebasestorage.app",
+ messagingSenderId: "770699457346",
+ appId: "1:770699457346:web:72f5dda1d7401069c38edb"
 };
 
 firebase.initializeApp(firebaseConfig);
+
 const auth = firebase.auth();
+const db = firebase.firestore();
 
-function showMessage(text,color="red"){
-document.getElementById("message").style.color=color;
-document.getElementById("message").textContent=text;
-}
+// اسم النطاق الداخلي لحسابات الطلاب
+const STUDENT_DOMAIN = "@students.laith-exams.com";
 
-function login(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-auth.signInWithEmailAndPassword(email,password)
-.catch(e=>showMessage("خطأ: "+e.message));
-}
+let currentUser = null;
+let currentExam = null;
 
-function register(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-if(password.length<6){
-showMessage("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
-return;
-}
-auth.createUserWithEmailAndPassword(email,password)
-.catch(e=>showMessage("خطأ: "+e.message));
+const $ = id => document.getElementById(id);
+
+function showMessage(id,text,color="#b42318"){
+ $(id).textContent = text;
+ $(id).style.color = color;
 }
 
-function logout(){
-auth.signOut();
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ })[char]);
 }
 
-auth.onAuthStateChanged(user=>{
-if(user){
-document.getElementById("loginBox").style.display="none";
-document.getElementById("dashboard").style.display="block";
-document.getElementById("userEmail").textContent=user.email;
-}else{
-document.getElementById("loginBox").style.display="block";
-document.getElementById("dashboard").style.display="none";
+function usernameToEmail(value){
+ value = value.trim().toLowerCase();
+
+ if(value.includes("@")) return value;
+
+ if(!/^[a-z0-9._-]{3,30}$/.test(value)){
+  throw new Error("اسم المستخدم يجب أن يكون 3 أحرف على الأقل، وبالإنجليزية أو الأرقام.");
+ }
+
+ return value + STUDENT_DOMAIN;
 }
+
+// تسجيل الدخول
+$("loginBtn").addEventListener("click",async()=>{
+ const enteredName = $("username").value.trim();
+ const password = $("password").value;
+
+ if(!enteredName || !password){
+  showMessage("loginMessage","أدخل اسم المستخدم وكلمة المرور.");
+  return;
+ }
+
+ try{
+  const email = usernameToEmail(enteredName);
+  await auth.signInWithEmailAndPassword(email,password);
+  showMessage("loginMessage","تم تسجيل الدخول بنجاح","#15803d");
+ }catch(error){
+  showMessage("loginMessage",error.message);
+ }
 });
+
+// تسجيل الخروج
+$("logoutAdmin").onclick = ()=>auth.signOut();
+$("logoutStudent").onclick = ()=>auth.signOut();
+
+// فحص صلاحية المدير
+async function isAdmin(user){
+ try{
+  const doc = await db.collection("admins").doc(user.uid).get();
+  return doc.exists;
+ }catch(error){
+  if(error.code === "permission-denied") return false;
+  throw error;
+ }
+}
+
+// متابعة حالة تسجيل الدخول
+auth.onAuthStateChanged(async user=>{
+ currentUser = user;
+
+ $("loginBox").classList.toggle("hidden",!!user);
+ $("adminPanel").classList.add("hidden");
+ $("studentPanel").classList.add("hidden");
+
+ if(!user) return;
+
+ try{
+  const admin = await isAdmin(user);
+
+  if(admin){
+   $("adminPanel").classList.remove("hidden");
+   await loadAdminData();
+  }else{
+   $("studentPanel").classList.remove("hidden");
+   $("studentName").textContent =
+    "اسم المستخدم: " + (user.email || "").replace(STUDENT_DOMAIN,"");
+   await loadStudentData();
+  }
+ }catch(error){
+  alert("تعذر تحميل الحساب: " + error.message);
+ }
+});
+
+// إضافة اختبار
+$("createExam").onclick = async()=>{
+ const title = $("examTitle").value.trim();
+ const description = $("examDescription").value.trim();
+ const duration = Number($("examDuration").value);
+ const rawQuestions = $("examQuestions").value.trim();
+
+ if(!title || !rawQuestions || !duration || duration < 1){
+  showMessage("adminMessage","أكمل اسم الاختبار والأسئلة والمدة.");
+  return;
+ }
+
+ const lines = rawQuestions.split("\n").filter(line=>line.trim());
+ const questions = [];
+
+ for(let i=0;i<lines.length;i++){
+  const parts = lines[i].split("|").map(x=>x.trim());
+
+  if(parts.length !== 6){
+   showMessage("adminMessage","راجع السؤال رقم " + (i+1) + "، يجب أن يحتوي على سؤال و4 خيارات ورقم الإجابة.");
+   return;
+  }
+
+  const correctIndex = Number(parts[5]) - 1;
+
+  if(!parts[0] || parts.slice(1,5).some(x=>!x) ||
+     !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3){
+   showMessage("adminMessage","راجع بيانات السؤال رقم " + (i+1));
+   return;
+  }
+
+  questions.push({
+   text:parts[0],
+   options:parts.slice(1,5),
+   correctIndex:correctIndex
+  });
+ }
+
+ try{
+  $("createExam").disabled = true;
+
+  await db.collection("exams").add({
+   title,
+   description,
+   duration,
+   questions,
+   active:true,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  $("examTitle").value = "";
+  $("examDescription").value = "";
+  $("examDuration").value = "";
+  $("examQuestions").value = "";
+
+  showMessage("adminMessage","تم حفظ الاختبار بنجاح","#15803d");
+  await loadAdminData();
+ }catch(error){
+  showMessage("adminMessage","حدث خطأ: " + error.message);
+ }finally{
+  $("createExam").disabled = false;
+ }
+};
+
+// تحميل بيانات المدير
+async function loadAdminData(){
+ const exams = await db.collection("exams").get();
+ const results = await db.collection("results").get();
+
+ $("adminExams").innerHTML = "";
+ $("adminResults").innerHTML = "";
+
+ if(exams.empty){
+  $("adminExams").textContent = "لا توجد اختبارات حتى الآن.";
+ }else{
+  exams.forEach(doc=>{
+   const exam = doc.data();
+   const item = document.createElement("div");
+   item.className = "exam-item";
+   item.innerHTML =
+    "<b>" + escapeHTML(exam.title) + "</b><br>" +
+    "<span class='muted'>" + (exam.questions || []).length + " سؤال</span><br>" +
+    "<button class='danger'>حذف الاختبار</button>";
+
+   item.querySelector("button").onclick = async()=>{
+    if(confirm("هل تريد حذف هذا الاختبار؟")){
+     await db.collection("exams").doc(doc.id).delete();
+     await loadAdminData();
+    }
+   };
+
+   $("adminExams").appendChild(item);
+  });
+ }
+
+ if(results.empty){
+  $("adminResults").textContent = "لا توجد نتائج حتى الآن.";
+ }else{
+  results.forEach(doc=>{
+   const r = doc.data();
+   const item = document.createElement("div");
+   item.className = "exam-item";
+   item.textContent =
+    "الطالب: " + (r.username || "غير معروف") +
+    " — الاختبار: " + (r.examTitle || "") +
+    " — العلامة: " + r.score + " / " + r.total;
+   $("adminResults").appendChild(item);
+  });
+ }
+}
+
+// تحميل اختبارات الطالب ونتائجه
+async function loadStudentData(){
+ try{
+  const exams = await db.collection("exams")
+   .where("active","==",true).get();
+
+  $("studentExams").innerHTML = "";
+
+  if(exams.empty){
+   $("studentExams").textContent = "لا توجد اختبارات متاحة حالياً.";
+  }else{
+   exams.forEach(doc=>{
+    const exam = doc.data();
+    const item = document.createElement("div");
+    item.className = "exam-item";
+    item.innerHTML =
+     "<b>" + escapeHTML(exam.title) + "</b><p>" +
+     escapeHTML(exam.description || "") + "</p>" +
+     "<button>ابدأ الاختبار</button>";
+
+    item.querySelector("button").onclick = ()=>startExam(doc.id,exam);
+    $("studentExams").appendChild(item);
+   });
+  }
+
+  const results = await db.collection("results")
+   .where("studentUid","==",currentUser.uid).get();
+
+  $("studentResults").innerHTML = "";
+
+  if(results.empty){
+   $("studentResults").textContent = "لم تقدم أي اختبار بعد.";
+  }else{
+   results.forEach(doc=>{
+    const r = doc.data();
+    const item = document.createElement("div");
+    item.className = "exam-item";
+    item.textContent =
+     (r.examTitle || "اختبار") + " — العلامة: " +
+     r.score + " / " + r.total;
+    $("studentResults").appendChild(item);
+   });
+  }
+ }catch(error){
+  $("studentExams").textContent = "تعذر تحميل الاختبارات: " + error.message;
+ }
+}
+
+// بدء الاختبار
+function startExam(id,exam){
+ currentExam = {id,...exam};
+
+ $("studentExamsBox").classList.add("hidden");
+ $("quizBox").classList.remove("hidden");
+ $("quizTitle").textContent = exam.title;
+ $("quizMessage").textContent = "";
+
+ $("quizQuestions").innerHTML = "";
+
+ (exam.questions || []).forEach((q,index)=>{
+  const box = document.createElement("div");
+  box.className = "question";
+
+  let html = "<b>" + (index+1) + ". " + escapeHTML(q.text) + "</b>";
+
+  q.options.forEach((option,optionIndex)=>{
+   html +=
+    "<label class='option'>" +
+    "<input type='radio' name='question" + index +
+    "' value='" + optionIndex + "' style='width:auto;margin-left:8px'>" +
+    escapeHTML(option) +
+    "</label>";
+  });
+
+  box.innerHTML = html;
+  $("quizQuestions").appendChild(box);
+ });
+}
+
+// تسليم الاختبار وحساب العلامة
+$("submitQuiz").onclick = async()=>{
+ if(!currentExam) return;
+
+ const questions = currentExam.questions || [];
+ let score = 0;
+ const answers = [];
+
+ for(let i=0;i<questions.length;i++){
+  const selected = document.querySelector(
+   'input[name="question' + i + '"]:checked'
+  );
+
+  if(!selected){
+   showMessage("quizMessage","أجب عن جميع الأسئلة قبل التسليم.");
+   return;
+  }
+
+  const answer = Number(selected.value);
+  answers.push(answer);
+
+  if(answer === questions[i].correctIndex) score++;
+ }
+
+ if(!confirm("هل أنت متأكد من تسليم الاختبار؟")) return;
+
+ try{
+  $("submitQuiz").disabled = true;
+
+  await db.collection("results").add({
+   studentUid:currentUser.uid,
+   username:(currentUser.email || "").replace(STUDENT_DOMAIN,""),
+   examId:currentExam.id,
+   examTitle:currentExam.title,
+   score:score,
+   total:questions.length,
+   answers:answers,
+   submittedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  showMessage("quizMessage",
+   "تم تسليم الاختبار. علامتك: " + score + " من " + questions.length,
+   "#15803d"
+  );
+
+  $("submitQuiz").classList.add("hidden");
+  await loadStudentData();
+
+ }catch(error){
+  showMessage("quizMessage","تعذر حفظ النتيجة: " + error.message);
+ }finally{
+  $("submitQuiz").disabled = false;
+ }
+};
+
+// العودة لقائمة الاختبارات
+$("backToExams").onclick = ()=>{
+ currentExam = null;
+ $("quizBox").classList.add("hidden");
+ $("quizBox").classList.remove("hidden");
+ $("submitQuiz").classList.remove("hidden");
+ $("studentExamsBox").classList.remove("hidden");
+};
 </script>
 
 </body>
