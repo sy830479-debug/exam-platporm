@@ -405,6 +405,7 @@ await auth.signOut();
 
 auth.onAuthStateChanged(async user=>{
 currentUser=user;currentProfile=null;isAdmin=false;
+if(isRegistering)return;
 $('authBox').classList.remove('hidden');
 $('adminBox').classList.add('hidden');
 $('studentBox').classList.add('hidden');
