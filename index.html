@@ -8,30 +8,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
---navy:#1B365D;
---blue:#3B82F6;
---teal:#00A896;
---bg:#F4F7FA;
---white:#FFFFFF;
---ink:#24364B;
---muted:#718096;
---red:#b42318;
---line:#E1E8F0;
+--navy:#1B365D;--blue:#3B82F6;--teal:#00A896;
+--bg:#F4F7FA;--white:#FFFFFF;--ink:#24364B;
+--muted:#718096;--red:#b42318;--line:#E1E8F0;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Arial,sans-serif}
 .wrap{max-width:1100px;margin:auto;padding:15px}
 .hidden{display:none!important}
-.hero{
-background:linear-gradient(135deg,#142b4b,#1B365D 65%,#244b76);
-color:white;border-radius:22px;padding:30px 16px;text-align:center;
-margin:12px 0 20px;position:relative;overflow:hidden;
-box-shadow:0 10px 30px #1b365d25
-}
-.hero:before,.hero:after{
-content:"";position:absolute;border:1px solid #ffffff12;
-border-radius:50%;width:260px;height:260px;pointer-events:none
-}
+.hero{background:linear-gradient(135deg,#142b4b,#1B365D 65%,#244b76);color:white;border-radius:22px;padding:30px 16px;text-align:center;margin:12px 0 20px;position:relative;overflow:hidden;box-shadow:0 10px 30px #1b365d25}
+.hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffff12;border-radius:50%;width:260px;height:260px;pointer-events:none}
 .hero:before{top:-160px;right:-70px}
 .hero:after{bottom:-190px;left:-60px;width:330px;height:330px}
 .brand{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap}
@@ -77,11 +63,7 @@ th{background:#edf2f8;color:var(--navy)}
 .option input{width:auto;margin-left:7px}
 .result{font-size:25px;font-weight:800;color:var(--teal)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
-.tile{
-border:1px solid var(--line);border-radius:16px;padding:22px 12px;
-text-align:center;background:white;cursor:pointer;position:relative;overflow:hidden;
-box-shadow:0 5px 18px #1b365d0b;transition:.25s
-}
+.tile{border:1px solid var(--line);border-radius:16px;padding:22px 12px;text-align:center;background:white;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 5px 18px #1b365d0b;transition:.25s}
 .tile:before{content:"";position:absolute;top:0;right:0;left:0;height:4px;background:var(--teal)}
 .tile:hover{transform:translateY(-5px);box-shadow:0 12px 25px #1b365d18}
 .tile .ico{font-size:29px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:auto;background:#eaf0f8}
@@ -99,12 +81,9 @@ box-shadow:0 5px 18px #1b365d0b;transition:.25s
 .contact-link.instagram{background:linear-gradient(110deg,#833ab4,#fd1d1d,#fcb045)}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 @media(max-width:600px){
-.wrap{padding:10px}
-.hero{padding:25px 12px}
-.card{padding:13px}
+.wrap{padding:10px}.hero{padding:25px 12px}.card{padding:13px}
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.tile{padding:17px 8px}
-.tile h3{font-size:15px}
+.tile{padding:17px 8px}.tile h3{font-size:15px}
 }
 @media(max-width:360px){.tiles{grid-template-columns:1fr}}
 </style>
@@ -124,7 +103,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="phone">WhatsApp: <a href="https://wa.me/963935706565" target="_blank">0935706565</a></div>
 </header>
 
-<!-- تسجيل الدخول -->
 <section id="authBox" class="card">
 <div class="tabs">
 <button id="loginTab" onclick="showAuth('login')">تسجيل الدخول</button>
@@ -152,7 +130,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div id="authMsg" class="msg hidden"></div>
 </section>
 
-<!-- لوحة المدير -->
 <section id="adminBox" class="hidden">
 <div class="card">
 <div class="row">
@@ -259,7 +236,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </div>
 </section>
 
-<!-- واجهة الطالب -->
 <section id="studentBox" class="hidden">
 <div class="card">
 <div class="row">
@@ -311,7 +287,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-<script>const firebaseConfig={
+<script>
+const firebaseConfig={
 apiKey:"AIzaSyBnv4KjL7giA5sMQrd1KuINGsjd2VOnwWo",
 authDomain:"laith-exams.firebaseapp.com",
 projectId:"laith-exams",
@@ -332,6 +309,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const validHttpUrl=s=>{try{let u=new URL(String(s||'').trim());return u.protocol==='http:'||u.protocol==='https:'}catch(e){return false}};
 const validImageUrl=s=>validHttpUrl(s);
 const waLink=(title,msg)=>`https://wa.me/${WA}?text=${encodeURIComponent(msg+' - '+title)}`;
+
 function showMsg(id,msg,type=''){
 const el=$(id);if(!el)return;
 el.textContent=msg;el.className='msg '+type;
@@ -358,6 +336,7 @@ if(m.includes('weak-password'))return 'كلمة المرور يجب أن تكو�
 if(m.includes('user-not-found')||m.includes('wrong-password')||m.includes('invalid-credential'))return 'اسم المستخدم أو كلمة المرور غير صحيحة.';
 return m;
 }
+
 async function registerStudent(){
 try{
 let name=$('regName').value.trim(),username=$('regUsername').value.trim().toLowerCase();
@@ -369,40 +348,33 @@ if(!/^[a-z0-9._-]+$/.test(username))throw Error('اسم المستخدم يجب 
 let email=studentEmail(username);
 let cred=await auth.createUserWithEmailAndPassword(email,password);
 await db.collection('registrationRequests').doc(cred.user.uid).set({
-uid:cred.user.uid,name,username,phone,institute,year,active:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()
+uid:cred.user.uid,name,username,phone,institute,year,active:false,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
 });
 await auth.signOut();
 showMsg('authMsg','تم إرسال طلبك بنجاح. انتظر موافقة المدير.','success');
 showAuth('login');
 }catch(e){showMsg('authMsg',friendly(e),'error')}
 }
+
 async function login(){
 try{
 let username=$('loginUser').value.trim();
 let password=$('loginPass').value;
-
-if(!username||!password){
-throw Error('أدخل اسم المستخدم وكلمة المرور.');
-}
-
-let email=username.includes('@')
-? username.toLowerCase()
-: studentEmail(username);
-
+if(!username||!password)throw Error('أدخل اسم المستخدم وكلمة المرور.');
+let email=username.includes('@')?username.toLowerCase():studentEmail(username);
 await auth.signInWithEmailAndPassword(email,password);
-
 }catch(e){
 let message=friendly(e);
-showMsg(
-'authMsg',
-message+' | رمز الخطأ: '+(e.code||'غير معروف'),
-'error'
-);
+showMsg('authMsg',message+' | رمز الخطأ: '+(e.code||'غير معروف'),'error');
 }
+}
+<script>
 async function logout(){
 if(quizTimer)clearInterval(quizTimer);
 await auth.signOut();
 }
+
 auth.onAuthStateChanged(async user=>{
 currentUser=user;currentProfile=null;isAdmin=false;
 $('authBox').classList.remove('hidden');
@@ -458,6 +430,7 @@ $('acceptedUsers').classList.toggle('hidden',t!=='accepted');
 $('pendingUsersBox').classList.toggle('hidden',t!=='pending');
 if(t==='accepted')loadUsers();else loadPendingUsers();
 }
+
 async function loadUsers(){
 try{
 let s=await db.collection('users').get(),html='';
@@ -502,7 +475,8 @@ catch(e){alert(friendly(e))}
 }
 async function deleteDoc(col,id){
 if(!confirm('هل أنت متأكد من الحذف؟'))return;
-try{await db.collection(col).doc(id).delete();
+try{
+await db.collection(col).doc(id).delete();
 if(col==='noteGroups')loadNotesAdmin();
 if(col==='courseGroups')loadCoursesAdmin();
 }catch(e){alert(friendly(e))}
@@ -580,6 +554,7 @@ html+=`<div class="list-item"><b>${esc(x.title)}</b>${imgs.length?`<div class="g
 $('studentCourses').innerHTML=html||'<p class="muted">لا توجد دورات متاحة حالياً.</p>';
 }catch(e){$('studentCourses').textContent=friendly(e)}
 }
+
 function studentHome(){
 ['studentExamsSection','studentNotesSection','studentCoursesSection','studentContactSection'].forEach(id=>$(id).classList.add('hidden'));
 $('studentHome').classList.remove('hidden');
@@ -692,6 +667,7 @@ if(!confirm('حذف الاختبار؟'))return;
 try{await db.collection('exams').doc(id).delete();loadGroupExamsAdmin()}
 catch(e){alert(friendly(e))}
 }
+
 async function loadStudentGroups(){
 try{
 let year=String(currentProfile?.year||''),sem=$('studentSemester').value;
