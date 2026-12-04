@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة الاختبارات الإلكترونية</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;font-family:Arial,sans-serif;
+background:#f1f5f9;color:#172554;
+}
+header{
+background:#123b65;color:white;
+padding:25px;text-align:center;
+}
+header h1{margin:0 0 8px}
+main{
+max-width:430px;margin:35px auto;
+padding:20px;
+}
+.card{
+background:white;padding:25px;
+border-radius:15px;
+box-shadow:0 4px 18px #0001;
+}
+h2{text-align:center;color:#123b65}
+input{
+width:100%;padding:14px;margin:9px 0;
+border:1px solid #cbd5e1;border-radius:8px;
+font-size:16px;
+}
+button{
+width:100%;padding:14px;margin-top:12px;
+border:0;border-radius:8px;
+background:#1765a5;color:white;
+font-size:16px;cursor:pointer;
+}
+button.secondary{background:#64748b}
+#message{text-align:center;margin-top:15px}
+#dashboard{display:none}
+footer{text-align:center;color:#64748b;margin:30px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>منصة الاختبارات الإلكترونية</h1>
+<p>اختبر معلوماتك وطور مستواك</p>
+</header>
+
+<main>
+<div class="card" id="loginBox">
+<h2>تسجيل الدخول</h2>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول إلى المنصة</button>
+<button class="secondary" onclick="register()">إنشاء حساب طالب جديد</button>
+<p id="message"></p>
+</div>
+
+<div class="card" id="dashboard">
+<h2>أهلاً بك في المنصة</h2>
+<p id="userEmail"></p>
+<p>سيتم عرض الاختبارات المتاحة لك هنا.</p>
+<button onclick="logout()">تسجيل الخروج</button>
+</div>
+</main>
+
+<footer>منصة الاختبارات الإلكترونية © 2026</footer>
+
+<script>
+// ضع بيانات Firebase الخاصة بمشروعك هنا
+const firebaseConfig = {
+apiKey: "YOUR_API_KEY",
+authDomain: "YOUR_PROJECT.firebaseapp.com",
+projectId: "YOUR_PROJECT_ID",
+appId: "YOUR_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+function showMessage(text,color="red"){
+document.getElementById("message").style.color=color;
+document.getElementById("message").textContent=text;
+}
+
+function login(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+auth.signInWithEmailAndPassword(email,password)
+.catch(e=>showMessage("خطأ: "+e.message));
+}
+
+function register(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+if(password.length<6){
+showMessage("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
+return;
+}
+auth.createUserWithEmailAndPassword(email,password)
+.catch(e=>showMessage("خطأ: "+e.message));
+}
+
+function logout(){
+auth.signOut();
+}
+
+auth.onAuthStateChanged(user=>{
+if(user){
+document.getElementById("loginBox").style.display="none";
+document.getElementById("dashboard").style.display="block";
+document.getElementById("userEmail").textContent=user.email;
+}else{
+document.getElementById("loginBox").style.display="block";
+document.getElementById("dashboard").style.display="none";
+}
+});
+</script>
+
+</body>
+</html>
