@@ -1,561 +1,947 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>منصة اختبارات مع د. ليث السيد</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<title>منصة اختبارات - د. ليث السيد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
+:root{--green:#167447;--green2:#219765;--pale:#edf7f1;--ink:#18352a;--muted:#6d7f75;--red:#b42318;--line:#dce9e0;--white:#fff}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f7f3;color:#183b2a}
-header{background:#176b45;color:white;text-align:center;padding:28px 12px}
-header h1{margin:0 0 10px;font-size:25px}
-header p{margin:6px 0}
-main{max-width:900px;margin:22px auto;padding:12px}
-.card{background:white;padding:20px;margin-bottom:17px;border-radius:14px;box-shadow:0 3px 15px #0001}
-h2,h3{color:#176b45}
-input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #cbdccf;border-radius:8px;font-size:16px;font-family:Arial}
-textarea{min-height:85px}
-button{border:0;border-radius:8px;padding:12px 17px;margin:5px 3px;background:#238653;color:white;font-size:15px;cursor:pointer}
-button.secondary{background:#647b6b}
-button.danger{background:#b42318}
-button.light{background:#e5f2e9;color:#176b45}
-button:disabled{opacity:.5}
-.full{width:100%}
+body{margin:0;background:#f4f8f5;color:var(--ink);font-family:Cairo,Arial,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:18px}
+.hero{background:linear-gradient(135deg,#e7f5ec,#fff);border:1px solid var(--line);border-radius:22px;padding:24px 14px;text-align:center;margin:10px 0 18px}
+.brand{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.brand h1{font-size:clamp(25px,5vw,38px);margin:0;color:var(--green);font-weight:800}
+.brand span{font-size:clamp(18px,3.6vw,25px);font-weight:800;color:#315b46}
+.students{display:flex;align-items:center;justify-content:center;gap:9px;font-size:21px;font-weight:800;margin:13px 0 5px}
+.tooth{width:30px;height:30px;color:var(--green)}
+.institute{font-weight:700;font-size:16px;line-height:1.8}
+.phone{margin-top:14px;color:var(--green);font-weight:800;display:flex;justify-content:center;gap:8px;align-items:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 4px 16px #153b2010}
 .hidden{display:none!important}
-.item{border:1px solid #d6e6da;border-radius:10px;padding:14px;margin:10px 0}
-.muted{color:#647b6b;font-size:14px}
-.msg{text-align:center;margin:12px 0}
-.option{display:block;padding:10px;margin:7px 0;background:#f0f7f2;border-radius:8px}
-.option input{width:auto;margin:0 8px}
-.question{border-bottom:1px solid #dce9df;padding:14px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row>*{flex:1}
-footer{text-align:center;color:#647b6b;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.field{margin:10px 0}
+label{display:block;font-weight:700;margin-bottom:5px}
+input,select,textarea{width:100%;border:1px solid #cbdcd0;border-radius:10px;padding:12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:78px;resize:vertical}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--green);color:#fff;margin:4px 2px}
+button.secondary{background:#e7f2eb;color:var(--green)}
+button.danger{background:#b42318;color:#fff}
+button.gray{background:#66756c}
+.muted{color:var(--muted);font-size:13px}
+.msg{padding:11px;border-radius:10px;background:#edf7f1;margin:10px 0}
+.error{background:#fff0ee;color:#9e2118}
+.success{background:#e9f7ef;color:#176b42}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{flex:1}
+.section-title{color:var(--green);margin:0 0 10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.list-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:#fff}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#edf7f1;color:var(--green);font-size:12px}
+.pill.red{background:#fff0ee;color:#a3261c}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:right;font-size:14px}
+th{background:#f0f7f2;color:var(--green)}
+.table-scroll{overflow:auto}
+.question{padding:13px;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.option{display:block;padding:8px;border:1px solid var(--line);border-radius:9px;margin:6px 0}
+.option input{width:auto;margin-left:7px}
+.result{font-size:30px;font-weight:800;color:var(--green)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </style>
 </head>
 <body>
+<main class="wrap">
 
-<header>
-<h1>طلاب تعويضات الأسنان</h1>
-<p>معهد فلسطين التقاني والفني</p>
-<h2 style="color:white;margin:12px 0 0">منصة اختبارات مع د. ليث السيد</h2>
+<header class="hero">
+ <div class="brand">
+  <h1>منصة اختبارات</h1>
+  <span>مع د. ليث السيد</span>
+ </div>
+
+ <div class="students">
+  <svg class="tooth" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+   <path d="M17 8C9 11 7 22 12 33c3 7 5 23 11 23 5 0 5-16 10-16s5 16 10 16c6 0 8-16 11-23 5-11 3-22-5-25-6-2-10 2-16 2S23 6 17 8Z" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  طلاب تعويضات الأسنان
+ </div>
+
+ <div class="institute">
+  معهد فلسطين التقاني والفني<br>
+  معهد جامعة دمشق
+ </div>
+
+ <div class="phone">
+  <span>☎</span>
+  <span>0935706565</span>
+ </div>
 </header>
 
-<main>
+<section id="authBox" class="card">
+ <div class="tabs">
+  <button id="loginTab" onclick="showAuth('login')">تسجيل الدخول</button>
+  <button class="secondary" id="signupTab" onclick="showAuth('signup')">طلب إنشاء حساب</button>
+ </div>
 
-<section class="card" id="loginBox">
-<h2>تسجيل الدخول</h2>
-<label>اسم المستخدم أو البريد الإلكتروني</label>
-<input id="username" placeholder="اسم المستخدم">
-<label>كلمة المرور</label>
-<input id="password" type="password" placeholder="كلمة المرور">
-<button class="full" id="loginBtn">دخول إلى المنصة</button>
-<p class="msg" id="loginMsg"></p>
+ <div id="loginForm">
+  <h2 class="section-title">تسجيل الدخول</h2>
+  <div class="field">
+   <label>اسم المستخدم أو البريد الإداري</label>
+   <input id="loginUser" autocomplete="username" placeholder="اسم المستخدم">
+  </div>
+  <div class="field">
+   <label>كلمة المرور</label>
+   <input id="loginPass" type="password" autocomplete="current-password">
+  </div>
+  <button onclick="login()">دخول</button>
+ </div>
+
+ <div id="signupForm" class="hidden">
+  <h2 class="section-title">طلب إنشاء حساب طالب</h2>
+  <div class="grid">
+   <div class="field">
+    <label>الاسم الكامل</label>
+    <input id="regName" placeholder="الاسم الثلاثي">
+   </div>
+   <div class="field">
+    <label>اسم المستخدم</label>
+    <input id="regUsername" placeholder="بالإنجليزية دون مسافات">
+   </div>
+   <div class="field">
+    <label>كلمة المرور</label>
+    <input id="regPassword" type="password" placeholder="6 أحرف على الأقل">
+   </div>
+   <div class="field">
+    <label>رقم التواصل</label>
+    <input id="regPhone" placeholder="09xxxxxxxx" inputmode="tel">
+   </div>
+  </div>
+  <button onclick="registerStudent()">إرسال طلب الحساب</button>
+  <p class="muted">لن تتمكن من الدخول إلى الاختبارات قبل موافقة المدير.</p>
+ </div>
+
+ <div id="authMsg" class="msg hidden"></div>
 </section>
 
-<section id="adminPanel" class="hidden">
-<div class="card">
-<div class="row">
-<h2>لوحة المدير</h2>
-<button class="secondary" id="logoutAdmin">تسجيل الخروج</button>
-</div>
-<p class="muted">إدارة السنوات والمواد والفصول والاختبارات والأسئلة والنتائج.</p>
-</div>
+<section id="adminBox" class="hidden">
+ <div class="card">
+  <div class="row">
+   <h2 class="section-title">لوحة المدير</h2>
+   <button class="gray" onclick="logout()">تسجيل خروج</button>
+  </div>
 
-<div class="card">
-<h2 id="editorTitle">إضافة اختبار جديد</h2>
-<label>السنة الدراسية</label>
-<select id="examYear">
-<option value="الأولى">السنة الأولى</option>
-<option value="الثانية">السنة الثانية</option>
-</select>
+  <div class="tabs">
+   <button onclick="adminTab('users')">🔴 المستخدمون</button>
+   <button onclick="adminTab('exams')">الاختبارات</button>
+   <button onclick="adminTab('results')">النتائج</button>
+  </div>
 
-<label>اسم المادة</label>
-<input id="examSubject" placeholder="مثلاً: التشريح">
+  <div id="adminUsers">
+   <h3>طلبات الحسابات</h3>
+   <div id="pendingUsers"></div>
+   <h3>المستخدمون</h3>
+   <div id="usersTable"></div>
+  </div>
 
-<label>الفصل</label>
-<select id="examSemester">
-<option value="الفصل الأول">الفصل الأول</option>
-<option value="الفصل الثاني">الفصل الثاني</option>
-</select>
+  <div id="adminExams" class="hidden">
+   <h3>إنشاء اختبار جديد</h3>
 
-<label>اسم الاختبار</label>
-<input id="examTitle" placeholder="مثلاً: اختبار الأسنان الأمامية">
+   <div class="grid">
+    <div class="field">
+     <label>السنة</label>
+     <select id="examYear">
+      <option value="1">السنة الأولى</option>
+      <option value="2">السنة الثانية</option>
+     </select>
+    </div>
 
-<label>مدة الاختبار بالدقائق</label>
-<input id="examDuration" type="number" min="1" value="20">
+    <div class="field">
+     <label>المادة</label>
+     <input id="examSubject" placeholder="اسم المادة">
+    </div>
 
-<hr>
-<h3>إضافة الأسئلة</h3>
-<div class="item">
-<label>نص السؤال</label>
-<textarea id="qText" placeholder="اكتب السؤال هنا"></textarea>
-<label>الخيار الأول</label>
-<input id="o0" placeholder="الخيار الأول">
-<label>الخيار الثاني</label>
-<input id="o1" placeholder="الخيار الثاني">
-<label>الخيار الثالث</label>
-<input id="o2" placeholder="الخيار الثالث">
-<label>الخيار الرابع</label>
-<input id="o3" placeholder="الخيار الرابع">
-<label>الإجابة الصحيحة</label>
-<select id="correct">
-<option value="0">الخيار الأول</option>
-<option value="1">الخيار الثاني</option>
-<option value="2">الخيار الثالث</option>
-<option value="3">الخيار الرابع</option>
-</select>
-<button class="full" id="addQuestion">إضافة السؤال إلى الاختبار</button>
-<p class="msg" id="qMsg"></p>
-</div>
+    <div class="field">
+     <label>الفصل</label>
+     <select id="examSemester">
+      <option value="1">الفصل الأول</option>
+      <option value="2">الفصل الثاني</option>
+     </select>
+    </div>
 
-<h3>أسئلة الاختبار المضافة</h3>
-<div id="questionList" class="muted">لم تضف أي سؤال بعد.</div>
+    <div class="field">
+     <label>عنوان الاختبار</label>
+     <input id="examTitle" placeholder="مثلاً: اختبار المحاضرة الأولى">
+    </div>
 
-<button class="full" id="saveExam">حفظ الاختبار</button>
-<button class="light full hidden" id="cancelEdit">إلغاء التعديل</button>
-<p class="msg" id="adminMsg"></p>
-</div>
+    <div class="field">
+     <label>مدة الاختبار بالدقائق</label>
+     <input id="examDuration" type="number" min="1" value="30">
+    </div>
+   </div>
 
-<div class="card">
-<h2>إدارة الاختبارات</h2>
-<div id="adminExams">جاري التحميل...</div>
-</div>
+   <button onclick="startExamDraft()">بدء إنشاء الاختبار</button>
 
-<div class="card">
-<h2>نتائج الطلاب</h2>
-<div id="adminResults">جاري التحميل...</div>
-</div>
+   <div id="questionEditor" class="hidden">
+    <div class="msg success">
+     الاختبار قيد الإضافة. السنة والمادة والفصل ثابتة حتى تنهي الاختبار.
+    </div>
+
+    <h3>إضافة سؤال</h3>
+
+    <div class="field">
+     <label>نص السؤال</label>
+     <textarea id="qText"></textarea>
+    </div>
+
+    <div class="grid">
+     <div class="field">
+      <label>الخيار الأول</label>
+      <input id="opt0">
+     </div>
+     <div class="field">
+      <label>الخيار الثاني</label>
+      <input id="opt1">
+     </div>
+     <div class="field">
+      <label>الخيار الثالث</label>
+      <input id="opt2">
+     </div>
+     <div class="field">
+      <label>الخيار الرابع</label>
+      <input id="opt3">
+     </div>
+    </div>
+
+    <div class="field">
+     <label>الإجابة الصحيحة</label>
+     <select id="correct">
+      <option value="0">الخيار الأول</option>
+      <option value="1">الخيار الثاني</option>
+      <option value="2">الخيار الثالث</option>
+      <option value="3">الخيار الرابع</option>
+     </select>
+    </div>
+
+    <button onclick="saveQuestion()">حفظ السؤال وإضافة سؤال آخر</button>
+    <button class="secondary" onclick="finishExam()">إنهاء الاختبار ونشره</button>
+    <p id="questionCount" class="muted">عدد الأسئلة المحفوظة: 0</p>
+   </div>
+
+   <h3>الاختبارات المنشورة</h3>
+   <div id="examList"></div>
+  </div>
+
+  <div id="adminResults" class="hidden">
+   <h3>تسليمات الطلاب والنتائج</h3>
+   <div id="submissionsList"></div>
+  </div>
+ </div>
 </section>
 
-<section id="studentPanel" class="hidden">
-<div class="card">
-<div class="row">
-<h2>أهلاً بك في المنصة</h2>
-<button class="secondary" id="logoutStudent">تسجيل الخروج</button>
-</div>
-<p id="studentName" class="muted"></p>
-</div>
+<section id="studentBox" class="hidden">
+ <div class="card">
+  <div class="row">
+   <div>
+    <h2 class="section-title">أهلاً وسهلاً، <span id="studentName"></span></h2>
+    <p class="muted">اختر السنة والمادة والفصل لعرض الاختبارات.</p>
+   </div>
+   <button class="gray" onclick="logout()">تسجيل خروج</button>
+  </div>
 
-<div class="card" id="yearBox">
-<h2>اختر السنة الدراسية</h2>
-<button class="full" onclick="chooseYear('الأولى')">السنة الأولى</button>
-<button class="full" onclick="chooseYear('الثانية')">السنة الثانية</button>
-</div>
+  <div class="grid">
+   <div class="field">
+    <label>السنة</label>
+    <select id="studentYear" onchange="loadStudentSubjects()">
+     <option value="1">السنة الأولى</option>
+     <option value="2">السنة الثانية</option>
+    </select>
+   </div>
 
-<div class="card hidden" id="subjectBox">
-<h2>اختر المادة</h2>
-<div id="subjectList"></div>
-<button class="light full" onclick="backYear()">رجوع لاختيار السنة</button>
-</div>
+   <div class="field">
+    <label>المادة</label>
+    <select id="studentSubject" onchange="loadStudentExams()">
+     <option value="">اختر المادة</option>
+    </select>
+   </div>
 
-<div class="card hidden" id="semesterBox">
-<h2>اختر الفصل</h2>
-<button class="full" onclick="chooseSemester('الفصل الأول')">الفصل الأول</button>
-<button class="full" onclick="chooseSemester('الفصل الثاني')">الفصل الثاني</button>
-<button class="light full" onclick="backSubjects()">رجوع للمواد</button>
-</div>
+   <div class="field">
+    <label>الفصل</label>
+    <select id="studentSemester" onchange="loadStudentExams()">
+     <option value="1">الفصل الأول</option>
+     <option value="2">الفصل الثاني</option>
+    </select>
+   </div>
+  </div>
 
-<div class="card hidden" id="examListBox">
-<h2>الاختبارات المتاحة</h2>
-<div id="examList"></div>
-<button class="light full" onclick="backSemesters()">رجوع للفصول</button>
-</div>
-
-<div class="card hidden" id="quizBox">
-<h2 id="quizTitle"></h2>
-<p id="quizDetails" class="muted"></p>
-<div id="quizQuestions"></div>
-<button class="full" id="submitQuiz">تسليم الاختبار</button>
-<p class="msg" id="quizMsg"></p>
-</div>
-
-<div class="card">
-<h2>نتائجي</h2>
-<div id="myResults">جاري تحميل النتائج...</div>
-</div>
+  <div id="studentExams"></div>
+  <div id="quizArea" class="hidden"></div>
+  <h3>نتائجي السابقة</h3>
+  <div id="myResults"></div>
+ </div>
 </section>
 
+<footer>منصة اختبارات مع د. ليث السيد</footer>
 </main>
 
-<footer>منصة اختبارات مع د. ليث السيد © 2026</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
 const firebaseConfig = {
- apiKey: "AIzaSyBnv4KjL7giA5sMQrd1KuINGsjd2VOnwWo",
- authDomain: "laith-exams.firebaseapp.com",
- projectId: "laith-exams",
- storageBucket: "laith-exams.firebasestorage.app",
- messagingSenderId: "770699457346",
- appId: "1:770699457346:web:72f5dda1d7401069c38edb"
+ apiKey:"AIzaSyBnv4KjL7giA5sMQrd1KuINGsjd2VOnwWo",
+ authDomain:"laith-exams.firebaseapp.com",
+ projectId:"laith-exams",
+ storageBucket:"laith-exams.firebasestorage.app",
+ messagingSenderId:"770699457346",
+ appId:"1:770699457346:web:72f5dda1d7401069c38edb"
 };
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
-const STUDENT_DOMAIN = "@students.laith-exams.com";
 
-let user = null;
-let admin = false;
-let questions = [];
-let editingId = null;
-let selectedYear = "";
-let selectedSubject = "";
-let selectedSemester = "";
-let activeExam = null;
+let currentUser = null;
+let isAdmin = false;
+let profileUnsub = null;
+let draftExamId = null;
+let draftQuestions = 0;
+let currentQuiz = null;
 
 const $ = id => document.getElementById(id);
 
-function safe(v){
- return String(v ?? "").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- })[c]);
-}
-function msg(id,text,color="#b42318"){
- $(id).textContent=text;
- $(id).style.color=color;
-}
-function usernameEmail(v){
- v=v.trim().toLowerCase();
- if(v.includes("@")) return v;
- if(!/^[a-z0-9._-]{3,30}$/.test(v))
-  throw Error("اسم المستخدم يجب أن يكون 3 أحرف على الأقل وبالإنجليزية أو الأرقام.");
- return v+STUDENT_DOMAIN;
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({
+ '&':'&amp;',
+ '<':'&lt;',
+ '>':'&gt;',
+ '"':'&quot;',
+ "'":'&#39;'
+}[c]));
+
+function msg(t,err=false){
+ $('authMsg').textContent=t;
+ $('authMsg').className='msg '+(err?'error':'success');
+ $('authMsg').classList.remove('hidden');
 }
 
-$("loginBtn").onclick=async()=>{
+function showAuth(which){
+ $('loginForm').classList.toggle('hidden',which!=='login');
+ $('signupForm').classList.toggle('hidden',which!=='signup');
+ $('loginTab').className=which==='login'?'':'secondary';
+ $('signupTab').className=which==='signup'?'':'secondary';
+ $('authMsg').classList.add('hidden');
+}
+
+function studentEmail(u){
+ return u.trim().toLowerCase().replace(/\s+/g,'')+'@students.laith-exams.com';
+}
+
+async function registerStudent(){
  try{
-  await auth.signInWithEmailAndPassword(
-   usernameEmail($("username").value),
-   $("password").value
-  );
- }catch(e){msg("loginMsg","تعذر الدخول. تحقق من بياناتك.");}
-};
-$("logoutAdmin").onclick=()=>auth.signOut();
-$("logoutStudent").onclick=()=>auth.signOut();
+  const name=$('regName').value.trim();
+  const username=$('regUsername').value.trim().toLowerCase();
+  const password=$('regPassword').value;
+  const phone=$('regPhone').value.trim();
 
-async function isAdmin(u){
- try{
-  const d=await db.collection("admins").doc(u.uid).get();
-  return d.exists;
- }catch(e){
-  if(e.code==="permission-denied") return false;
-  throw e;
- }
-}
+  if(!name||!username||!password||!phone)
+   throw Error('يرجى تعبئة جميع الحقول.');
 
-auth.onAuthStateChanged(async u=>{
- user=u;
- $("loginBox").classList.toggle("hidden",!!u);
- $("adminPanel").classList.add("hidden");
- $("studentPanel").classList.add("hidden");
- if(!u)return;
- try{
-  admin=await isAdmin(u);
-  if(admin){
-   $("adminPanel").classList.remove("hidden");
-   await loadAdmin();
-  }else{
-   $("studentPanel").classList.remove("hidden");
-   $("studentName").textContent="اسم المستخدم: "+(u.email||"").replace(STUDENT_DOMAIN,"");
-   await loadMyResults();
-  }
- }catch(e){alert("حدث خطأ في تحميل الحساب: "+e.message);}
-});
+  if(!/^[a-z0-9._-]{3,30}$/.test(username))
+   throw Error('اسم المستخدم يجب أن يكون بالإنجليزية، 3 أحرف على الأقل، دون مسافات.');
 
-// إدارة الأسئلة
-$("addQuestion").onclick=()=>{
- const text=$("qText").value.trim();
- const options=[0,1,2,3].map(i=>$("o"+i).value.trim());
- if(!text||options.some(x=>!x)){
-  msg("qMsg","أكمل السؤال والخيارات الأربعة.");
-  return;
- }
- questions.push({text,options,correctIndex:Number($("correct").value)});
- $("qText").value="";
- [0,1,2,3].forEach(i=>$("o"+i).value="");
- $("correct").value="0";
- renderQuestionList();
- msg("qMsg","تمت إضافة السؤال.","#176b45");
-};
+  if(password.length<6)
+   throw Error('كلمة المرور يجب ألا تقل عن 6 أحرف.');
 
-function renderQuestionList(){
- const box=$("questionList");
- if(!questions.length){box.textContent="لم تضف أي سؤال بعد.";return;}
- box.innerHTML="";
- questions.forEach((q,i)=>{
-  const item=document.createElement("div");
-  item.className="item";
-  item.innerHTML="<b>السؤال "+(i+1)+": "+safe(q.text)+"</b>"+
-   "<button class='danger'>حذف السؤال</button>";
-  item.querySelector("button").onclick=()=>{
-   questions.splice(i,1);
-   renderQuestionList();
-  };
-  box.appendChild(item);
- });
-}
+  const cred=await auth.createUserWithEmailAndPassword(studentEmail(username),password);
 
-// حفظ اختبار جديد أو تعديل اختبار
-$("saveExam").onclick=async()=>{
- const title=$("examTitle").value.trim();
- const subject=$("examSubject").value.trim();
- const duration=Number($("examDuration").value);
- if(!title||!subject||!duration||duration<1||!questions.length){
-  msg("adminMsg","أكمل بيانات الاختبار وأضف سؤالاً واحداً على الأقل.");
-  return;
- }
- const publicQuestions=questions.map(q=>({
-  text:q.text,
-  options:q.options
- }));
- const answerIndices=questions.map(q=>q.correctIndex);
-
- const data={
-  year:$("examYear").value,
-  subject,
-  semester:$("examSemester").value,
-  title,
-  duration,
-  questions:publicQuestions,
-  active:true,
-  updatedAt:firebase.firestore.FieldValue.serverTimestamp()
- };
-
- try{
-  let id=editingId;
-  if(id){
-   await db.collection("exams").doc(id).set(data,{merge:true});
-  }else{
-   const ref=await db.collection("exams").add(data);
-   id=ref.id;
-  }
-
-  // مفاتيح الإجابات منفصلة عن بيانات الطالب
-  await db.collection("answerKeys").doc(id).set({
-   correctIndices:answerIndices
+  await db.collection('registrationRequests').doc(cred.user.uid).set({
+   uid:cred.user.uid,
+   name,
+   username,
+   phone,
+   status:'pending',
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
 
-  resetEditor();
-  msg("adminMsg","تم حفظ الاختبار بنجاح.","#176b45");
-  await loadAdmin();
+  await auth.signOut();
+  showAuth('login');
+  msg('تم إرسال طلبك بنجاح. انتظر موافقة المدير قبل تسجيل الدخول.');
+
  }catch(e){
-  msg("adminMsg","تعذر الحفظ: "+e.message);
+  msg(friendly(e),true);
  }
-};
-
-function resetEditor(){
- editingId=null;
- questions=[];
- $("editorTitle").textContent="إضافة اختبار جديد";
- $("examTitle").value="";
- $("examSubject").value="";
- $("examDuration").value=20;
- $("examYear").value="الأولى";
- $("examSemester").value="الفصل الأول";
- renderQuestionList();
- $("cancelEdit").classList.add("hidden");
- $("saveExam").textContent="حفظ الاختبار";
-}
-$("cancelEdit").onclick=resetEditor;
-
-async function editExam(id){
- try{
-  const d=await db.collection("exams").doc(id).get();
-  const k=await db.collection("answerKeys").doc(id).get();
-  if(!d.exists||!k.exists)throw Error("بيانات الاختبار غير مكتملة.");
-  const e=d.data();
-  const keys=k.data().correctIndices||[];
-  editingId=id;
-  $("editorTitle").textContent="تعديل الاختبار";
-  $("examYear").value=e.year;
-  $("examSubject").value=e.subject;
-  $("examSemester").value=e.semester;
-  $("examTitle").value=e.title;
-  $("examDuration").value=e.duration;
-  questions=(e.questions||[]).map((q,i)=>({
-   text:q.text,options:q.options,correctIndex:keys[i]??0
-  }));
-  renderQuestionList();
-  $("cancelEdit").classList.remove("hidden");
-  $("saveExam").textContent="حفظ التعديلات";
-  window.scrollTo({top:0,behavior:"smooth"});
- }catch(e){alert("تعذر فتح الاختبار للتعديل: "+e.message);}
 }
 
-async function deleteExam(id){
- if(!confirm("هل تريد حذف الاختبار ومفتاح إجاباته؟"))return;
+async function login(){
  try{
-  await db.collection("exams").doc(id).delete();
-  await db.collection("answerKeys").doc(id).delete();
-  await loadAdmin();
- }catch(e){alert("تعذر الحذف: "+e.message);}
+  let u=$('loginUser').value.trim();
+  let p=$('loginPass').value;
+
+  if(!u||!p)throw Error('أدخل اسم المستخدم وكلمة المرور.');
+
+  const email=u.includes('@')?u:studentEmail(u);
+  await auth.signInWithEmailAndPassword(email,p);
+
+ }catch(e){
+  msg(friendly(e),true);
+ }
+}
+
+function friendly(e){
+ const c=e.code||'';
+
+ if(c.includes('email-already-in-use'))
+  return 'اسم المستخدم مستخدم مسبقاً.';
+
+ if(c.includes('wrong-password')||c.includes('invalid-credential')||c.includes('user-not-found'))
+  return 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+
+ if(c.includes('permission-denied'))
+  return 'لا توجد صلاحية. تأكد من نشر قواعد Firestore الجديدة.';
+
+ return e.message||'حدث خطأ غير متوقع.';
+}
+
+async function logout(){
+ if(profileUnsub){
+  profileUnsub();
+  profileUnsub=null;
+ }
+
+ await auth.signOut();
+
+ $('adminBox').classList.add('hidden');
+ $('studentBox').classList.add('hidden');
+ $('authBox').classList.remove('hidden');
+ $('loginPass').value='';
+}
+
+auth.onAuthStateChanged(async user=>{
+ if(profileUnsub){
+  profileUnsub();
+  profileUnsub=null;
+ }
+
+ if(!user){
+  currentUser=null;
+  isAdmin=false;
+  $('authBox').classList.remove('hidden');
+  $('adminBox').classList.add('hidden');
+  $('studentBox').classList.add('hidden');
+  return;
+ }
+
+ currentUser=user;
+
+ try{
+  const a=await db.collection('admins').doc(user.uid).get();
+
+  if(a.exists){
+   isAdmin=true;
+   $('authBox').classList.add('hidden');
+   $('studentBox').classList.add('hidden');
+   $('adminBox').classList.remove('hidden');
+   loadAdmin();
+   return;
+  }
+
+  isAdmin=false;
+
+  const ref=db.collection('users').doc(user.uid);
+  const snap=await ref.get();
+
+  if(!snap.exists||snap.data().active!==true){
+   await auth.signOut();
+   msg('حسابك بانتظار موافقة المدير أو تم إيقافه.');
+   return;
+  }
+
+  const data=snap.data();
+  $('studentName').textContent=data.name||data.username;
+
+  $('authBox').classList.add('hidden');
+  $('adminBox').classList.add('hidden');
+  $('studentBox').classList.remove('hidden');
+
+  profileUnsub=ref.onSnapshot(async s=>{
+   if(!s.exists||s.data().active!==true){
+    alert('تم إيقاف حسابك من قبل المدير.');
+    await logout();
+   }
+  });
+
+  loadStudentSubjects();
+  loadMyResults();
+
+ }catch(e){
+  await auth.signOut();
+  msg(friendly(e),true);
+ }
+});
+
+function adminTab(t){
+ $('adminUsers').classList.toggle('hidden',t!=='users');
+ $('adminExams').classList.toggle('hidden',t!=='exams');
+ $('adminResults').classList.toggle('hidden',t!=='results');
+
+ if(t==='users')loadUsers();
+ if(t==='exams')loadExams();
+ if(t==='results')loadSubmissions();
 }
 
 async function loadAdmin(){
- const snap=await db.collection("exams").get();
- $("adminExams").innerHTML="";
- if(snap.empty){$("adminExams").textContent="لا توجد اختبارات بعد."; }
- snap.forEach(doc=>{
-  const e=doc.data();
-  const item=document.createElement("div");
-  item.className="item";
-  item.innerHTML="<b>"+safe(e.title)+"</b><p class='muted'>"+
-   safe(e.year)+" — "+safe(e.subject)+" — "+safe(e.semester)+
-   "</p><button>تعديل</button><button class='danger'>حذف</button>";
-  item.querySelectorAll("button")[0].onclick=()=>editExam(doc.id);
-  item.querySelectorAll("button")[1].onclick=()=>deleteExam(doc.id);
-  $("adminExams").appendChild(item);
- });
- await loadAllResults();
+ adminTab('users');
 }
 
-// الطالب: السنة ثم المادة ثم الفصل ثم الاختبار
-function chooseYear(year){
- selectedYear=year;
- $("yearBox").classList.add("hidden");
- $("subjectBox").classList.remove("hidden");
- loadSubjects();
-}
-async function loadSubjects(){
- const snap=await db.collection("exams").where("active","==",true).where("year","==",selectedYear).get();
- const subjects=[...new Set(snap.docs.map(d=>d.data().subject))];
- $("subjectList").innerHTML="";
- if(!subjects.length){$("subjectList").textContent="لا توجد مواد متاحة لهذه السنة.";return;}
- subjects.forEach(s=>{
-  const b=document.createElement("button");
-  b.className="full";
-  b.textContent=s;
-  b.onclick=()=>chooseSubject(s);
-  $("subjectList").appendChild(b);
- });
-}
-function chooseSubject(s){
- selectedSubject=s;
- $("subjectBox").classList.add("hidden");
- $("semesterBox").classList.remove("hidden");
-}
-async function chooseSemester(semester){
- selectedSemester=semester;
- $("semesterBox").classList.add("hidden");
- $("examListBox").classList.remove("hidden");
- const snap=await db.collection("exams")
-  .where("active","==",true)
-  .where("year","==",selectedYear)
-  .where("subject","==",selectedSubject)
-  .where("semester","==",selectedSemester).get();
- $("examList").innerHTML="";
- if(snap.empty){$("examList").textContent="لا توجد اختبارات في هذا الفصل حالياً.";return;}
- snap.forEach(doc=>{
-  const e=doc.data();
-  const item=document.createElement("div");
-  item.className="item";
-  item.innerHTML="<b>"+safe(e.title)+"</b><p class='muted'>مدة الاختبار: "+e.duration+" دقيقة</p><button>ابدأ الاختبار</button>";
-  item.querySelector("button").onclick=()=>startExam(doc.id,e);
-  $("examList").appendChild(item);
- });
-}
-function backYear(){
- $("subjectBox").classList.add("hidden");
- $("yearBox").classList.remove("hidden");
-}
-function backSubjects(){
- $("semesterBox").classList.add("hidden");
- $("subjectBox").classList.remove("hidden");
-}
-function backSemesters(){
- $("examListBox").classList.add("hidden");
- $("semesterBox").classList.remove("hidden");
-}
-
-function startExam(id,e){
- activeExam={id,...e};
- $("examListBox").classList.add("hidden");
- $("quizBox").classList.remove("hidden");
- $("quizTitle").textContent=e.title;
- $("quizDetails").textContent=e.year+" — "+e.subject+" — "+e.semester+" — "+e.duration+" دقيقة";
- $("quizQuestions").innerHTML="";
- $("quizMsg").textContent="";
- (e.questions||[]).forEach((q,i)=>{
-  const box=document.createElement("div");
-  box.className="question";
-  let html="<b>"+(i+1)+". "+safe(q.text)+"</b>";
-  q.options.forEach((o,j)=>{
-   html+="<label class='option'><input type='radio' name='q"+i+"' value='"+j+"'> "+safe(o)+"</label>";
-  });
-  box.innerHTML=html;
-  $("quizQuestions").appendChild(box);
- });
-}
-
-$("submitQuiz").onclick=async()=>{
- if(!activeExam)return;
- const answers=[];
- for(let i=0;i<activeExam.questions.length;i++){
-  const selected=document.querySelector('input[name="q'+i+'"]:checked');
-  if(!selected){msg("quizMsg","أجب عن جميع الأسئلة قبل التسليم.");return;}
-  answers.push(Number(selected.value));
- }
- if(!confirm("هل أنت متأكد من تسليم الاختبار؟"))return;
+async function loadUsers(){
  try{
-  $("submitQuiz").disabled=true;
-  await db.collection("submissions").add({
-   studentUid:user.uid,
-   username:(user.email||"").replace(STUDENT_DOMAIN,""),
-   examId:activeExam.id,
-   examTitle:activeExam.title,
-   answers,
-   submittedAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  msg("quizMsg","تم تسليم إجاباتك بنجاح.","#176b45");
-  $("submitQuiz").classList.add("hidden");
-  await loadMyResults();
- }catch(e){msg("quizMsg","تعذر تسليم الإجابات: "+e.message);}
- finally{$("submitQuiz").disabled=false;}
-};
+  const [req,users]=await Promise.all([
+   db.collection('registrationRequests').where('status','==','pending').get(),
+   db.collection('users').get()
+  ]);
 
-// عرض النتائج للطالب
+  $('pendingUsers').innerHTML=req.empty
+   ?'<p class="muted">لا توجد طلبات جديدة.</p>'
+   :req.docs.map(d=>{
+    let x=d.data();
+    return `<div class="list-item">
+     <b>${esc(x.name)}</b> — ${esc(x.username)} — ${esc(x.phone)}
+     <div>
+      <button onclick="approveUser('${d.id}')">قبول</button>
+      <button class="danger" onclick="rejectUser('${d.id}')">رفض الطلب</button>
+     </div>
+    </div>`;
+   }).join('');
+
+  $('usersTable').innerHTML=`
+   <div class="table-scroll">
+    <table>
+     <thead>
+      <tr>
+       <th>الاسم</th>
+       <th>اسم المستخدم</th>
+       <th>رقم التواصل</th>
+       <th>الحالة</th>
+       <th>الإجراء</th>
+      </tr>
+     </thead>
+     <tbody>
+      ${users.docs.map(d=>{
+       let x=d.data();
+       return `<tr>
+        <td>${esc(x.name)}</td>
+        <td>${esc(x.username)}</td>
+        <td>${esc(x.phone)}</td>
+        <td>${x.active?'مفعّل':'موقوف'}</td>
+        <td>
+         ${x.active
+          ?`<button class="danger" onclick="setUserActive('${d.id}',false)">طرد / إيقاف</button>`
+          :`<button onclick="setUserActive('${d.id}',true)">إعادة تفعيل</button>`}
+        </td>
+       </tr>`;
+      }).join('')}
+     </tbody>
+    </table>
+   </div>`;
+
+ }catch(e){
+  $('pendingUsers').textContent=friendly(e);
+ }
+}
+
+async function approveUser(uid){
+ try{
+  const r=await db.collection('registrationRequests').doc(uid).get();
+
+  if(!r.exists)throw Error('الطلب غير موجود.');
+
+  const x=r.data();
+
+  await db.collection('users').doc(uid).set({
+   uid,
+   name:x.name,
+   username:x.username,
+   phone:x.phone,
+   active:true,
+   approved:true,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  await r.ref.update({status:'approved'});
+  loadUsers();
+
+ }catch(e){
+  alert(friendly(e));
+ }
+}
+
+async function rejectUser(uid){
+ if(!confirm('رفض طلب الحساب؟'))return;
+
+ try{
+  await db.collection('registrationRequests').doc(uid).update({status:'rejected'});
+  loadUsers();
+ }catch(e){
+  alert(friendly(e));
+ }
+}
+
+async function setUserActive(uid,active){
+ if(!confirm(active?'إعادة تفعيل الحساب؟':'إيقاف الحساب وطرد صاحبه من المنصة؟'))return;
+
+ try{
+  await db.collection('users').doc(uid).update({active});
+  loadUsers();
+ }catch(e){
+  alert(friendly(e));
+ }
+}
+
+async function startExamDraft(){
+ try{
+  const year=$('examYear').value;
+  const subject=$('examSubject').value.trim();
+  const semester=$('examSemester').value;
+  const title=$('examTitle').value.trim();
+  const duration=Number($('examDuration').value);
+
+  if(!subject||!title||!duration)
+   throw Error('أدخل المادة والعنوان والمدة.');
+
+  const ref=await db.collection('exams').add({
+   year,
+   subject,
+   semester,
+   title,
+   duration,
+   active:false,
+   published:false,
+   questions:[],
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  draftExamId=ref.id;
+  draftQuestions=0;
+
+  $('questionEditor').classList.remove('hidden');
+  $('questionCount').textContent='عدد الأسئلة المحفوظة: 0';
+
+  alert('تم بدء الاختبار. أضف الأسئلة واحداً تلو الآخر.');
+
+ }catch(e){
+  alert(friendly(e));
+ }
+}
+
+async function saveQuestion(){
+ try{
+  if(!draftExamId)
+   throw Error('ابدأ إنشاء الاختبار أولاً.');
+
+  const text=$('qText').value.trim();
+  const options=[0,1,2,3].map(i=>$('opt'+i).value.trim());
+  const correct=Number($('correct').value);
+
+  if(!text||options.some(x=>!x))
+   throw Error('أكمل نص السؤال والخيارات الأربعة.');
+
+  const ref=db.collection('exams').doc(draftExamId);
+  const snap=await ref.get();
+  const questions=snap.data().questions||[];
+
+  questions.push({text,options});
+
+  const keyRef=db.collection('answerKeys').doc(draftExamId);
+  const keySnap=await keyRef.get();
+  const keys=keySnap.exists?(keySnap.data().correctIndices||[]):[];
+
+  keys.push(correct);
+
+  await ref.update({questions});
+  await keyRef.set({correctIndices:keys});
+
+  draftQuestions++;
+
+  $('questionCount').textContent='عدد الأسئلة المحفوظة: '+draftQuestions;
+  $('qText').value='';
+  [0,1,2,3].forEach(i=>$('opt'+i).value='');
+  $('correct').value='0';
+  $('qText').focus();
+
+ }catch(e){
+  alert(friendly(e));
+ }
+}
+
+async function finishExam(){
+ try{
+  if(!draftExamId||draftQuestions<1)
+   throw Error('أضف سؤالاً واحداً على الأقل.');
+
+  await db.collection('exams').doc(draftExamId).update({
+   active:true,
+   published:true
+  });
+
+  draftExamId=null;
+  draftQuestions=0;
+
+  $('questionEditor').classList.add('hidden');
+
+  alert('تم نشر الاختبار بنجاح.');
+  loadExams();
+
+ }catch(e){
+  alert(friendly(e));
+ }
+}
+
+async function loadExams(){
+ try{
+  const s=await db.collection('exams').get();
+
+  $('examList').innerHTML=s.empty
+   ?'<p class="muted">لا توجد اختبارات بعد.</p>'
+   :s.docs.map(d=>{
+    let x=d.data();
+
+    return `<div class="list-item">
+     <div class="row">
+      <b>${esc(x.title)}</b>
+      <span class="pill">${x.published?'منشور':'مسودة'}</span>
+     </div>
+     <div class="muted">
+      السنة ${esc(x.year)} · ${esc(x.subject)} · الفصل ${esc(x.semester)} · ${(x.questions||[]).length} سؤال
+     </div>
+     <button class="danger" onclick="deleteExam('${d.id}')">حذف الاختبار</button>
+    </div>`;
+   }).join('');
+
+ }catch(e){
+  $('examList').textContent=friendly(e);
+ }
+}
+
+async function deleteExam(id){
+ if(!confirm('حذف الاختبار نهائياً؟'))return;
+
+ try{
+  await db.collection('exams').doc(id).delete();
+  await db.collection('answerKeys').doc(id).delete();
+  loadExams();
+ }catch(e){
+  alert(friendly(e));
+ }
+}
+
+async function loadStudentSubjects(){
+ try{
+  const year=$('studentYear').value;
+
+  const s=await db.collection('exams')
+   .where('published','==',true)
+   .where('active','==',true)
+   .where('year','==',year)
+   .get();
+
+  const subjects=[...new Set(s.docs.map(d=>d.data().subject))].sort();
+
+  $('studentSubject').innerHTML=
+   '<option value="">اختر المادة</option>'+
+   subjects.map(x=>`<option>${esc(x)}</option>`).join('');
+
+  $('studentExams').innerHTML='';
+
+ }catch(e){
+  $('studentExams').textContent=friendly(e);
+ }
+}
+
+async function loadStudentExams(){
+ const subject=$('studentSubject').value;
+ if(!subject)return;
+
+ try{
+  const s=await db.collection('exams')
+   .where('published','==',true)
+   .where('active','==',true)
+   .where('year','==',$('studentYear').value)
+   .where('subject','==',subject)
+   .where('semester','==',$('studentSemester').value)
+   .get();
+
+  if(s.empty){
+   $('studentExams').innerHTML=`
+    <div class="msg">
+     لم تتوفر اختبارات حتى الآن.<br>
+     للاختبار في هذه المادة، يرجى الاشتراك بقناة التلغرام.
+     للتواصل: 0935706565
+    </div>`;
+   return;
+  }
+
+  $('studentExams').innerHTML='<h3>الاختبارات المتاحة</h3>'+
+   s.docs.map(d=>{
+    let x=d.data();
+
+    return `<div class="list-item">
+     <b>${esc(x.title)}</b>
+     <p class="muted">${(x.questions||[]).length} سؤال · المدة ${esc(x.duration)} دقيقة</p>
+     <button onclick="openQuiz('${d.id}')">بدء الاختبار</button>
+    </div>`;
+   }).join('');
+
+ }catch(e){
+  $('studentExams').textContent=friendly(e);
+ }
+}
+
+async function openQuiz(id){
+ try{
+  const d=await db.collection('exams').doc(id).get();
+
+  currentQuiz={id,data:d.data()};
+  const qs=currentQuiz.data.questions||[];
+
+  $('quizArea').classList.remove('hidden');
+
+  $('quizArea').innerHTML=`
+   <h3>${esc(currentQuiz.data.title)}</h3>
+   <p class="muted">عدد الأسئلة: ${qs.length}</p>
+  `+
+  qs.map((q,i)=>`
+   <div class="question">
+    <b>${i+1}. ${esc(q.text)}</b>
+    ${q.options.map((o,j)=>`
+     <label class="option">
+      <input type="radio" name="q${i}" value="${j}">
+      ${esc(o)}
+     </label>
+    `).join('')}
+   </div>
+  `).join('')+
+  `<button onclick="submitQuiz()">تسليم الإجابات</button>`;
+
+  $('quizArea').scrollIntoView({behavior:'smooth'});
+
+ }catch(e){
+  alert(friendly(e));
+ }
+}
+
+async function submitQuiz(){
+ try{
+  const qs=currentQuiz.data.questions||[];
+
+  const answers=qs.map((q,i)=>{
+   const v=document.querySelector(`input[name="q${i}"]:checked`);
+   return v?Number(v.value):-1;
+  });
+
+  if(answers.some(x=>x<0))
+   throw Error('أجب عن جميع الأسئلة قبل التسليم.');
+
+  await db.collection('submissions').add({
+   studentUid:currentUser.uid,
+   username:currentUser.email.split('@')[0],
+   examId:currentQuiz.id,
+   examTitle:currentQuiz.data.title,
+   answers,
+   submittedAt:firebase.firestore.FieldValue.serverTimestamp(),
+   graded:false
+  });
+
+  $('quizArea').innerHTML=
+   '<div class="msg success">تم تسليم إجاباتك بنجاح. ستظهر نتيجتك بعد تصحيحها من المدير.</div>';
+
+  loadMyResults();
+
+ }catch(e){
+  alert(friendly(e));
+ }
+}
+
 async function loadMyResults(){
  try{
-  const snap=await db.collection("submissions").where("studentUid","==",user.uid).get();
-  $("myResults").innerHTML="";
-  if(snap.empty){$("myResults").textContent="لم تقدم أي اختبار بعد.";return;}
-  snap.forEach(doc=>{
-   const r=doc.data();
-   const item=document.createElement("div");
-   item.className="item";
-   item.textContent=r.examTitle+" — تم تسليم الإجابات، بانتظار التصحيح.";
-   $("myResults").appendChild(item);
-  });
- }catch(e){$("myResults").textContent="تعذر تحميل النتائج حالياً.";}
+  const s=await db.collection('submissions')
+   .where('studentUid','==',currentUser.uid)
+   .get();
+
+  $('myResults').innerHTML=s.empty
+   ?'<p class="muted">لا توجد نتائج بعد.</p>'
+   :s.docs.map(d=>{
+    let x=d.data();
+
+    return `<div class="list-item">
+     <b>${esc(x.examTitle)}</b>
+     <div>
+      ${x.graded
+       ?`<span class="result">${x.score} / ${x.total}</span>
+         <div class="muted">${Math.round(100*x.score/Math.max(1,x.total))}%</div>`
+       :'بانتظار التصحيح'}
+     </div>
+    </div>`;
+   }).join('');
+
+ }catch(e){
+  $('myResults').textContent=friendly(e);
+ }
 }
 
-// تصحيح النتائج داخل لوحة المدير
-async function loadAllResults(){
+async function loadSubmissions(){
  try{
-  const snap=await db.collection("submissions").get();
-  $("adminResults").innerHTML="";
-  if(snap.empty){$("adminResults").textContent="لا توجد إجابات مستلمة بعد.";return;}
-  for(const doc of snap.docs){
-   const r=doc.data();
-   const keyDoc=await db.collection("answerKeys").doc(r.examId).get();
-   let scoreText="تعذر إيجاد مفتاح الإجابة";
-   if(keyDoc.exists){
-    const keys=keyDoc.data().correctIndices||[];
-    let score=0;
-    (r.answers||[]).forEach((a,i)=>{if(a===keys[i])score++;});
-    scoreText="العلامة: "+score+" / "+keys.length;
-   }
-   const item=document.createElement("div");
-   item.className="item";
-   item.textContent="الطالب: "+r.username+" — "+r.examTitle+" — "+scoreText;
-   $("adminResults").appendChild(item);
-  }
- }catch(e){$("adminResults").textContent="تعذر تحميل النتائج: "+e.message;}
+  const s=await db.collection('submissions').get();
+
+  $('submissionsList').innerHTML=s.empty
+   ?'<p class="muted">لا توجد تسليمات.</p>'
+   :s.docs.map(d=>{
+    let x=d.data();
+
+    return `<div class="list-item">
+     <b>${esc(x.username)}</b> — ${esc(x.examTitle)}
+     <div>${x.graded?`النتيجة: ${x.score} / ${x.total}`:'غير مصحح'}</div>
+     ${x.graded?'':`<button onclick="gradeSubmission('${d.id}','${x.examId}')">تصحيح وإظهار النتيجة</button>`}
+    </div>`;
+   }).join('');
+
+ }catch(e){
+  $('submissionsList').textContent=friendly(e);
+ }
+}
+
+async function gradeSubmission(sid,eid){
+ try{
+  const [sub,key]=await Promise.all([
+   db.collection('submissions').doc(sid).get(),
+   db.collection('answerKeys').doc(eid).get()
+  ]);
+
+  if(!sub.exists||!key.exists)
+   throw Error('تعذر العثور على الإجابات أو مفتاح التصحيح.');
+
+  const x=sub.data();
+  const correct=key.data().correctIndices||[];
+
+  let score=0;
+  x.answers.forEach((a,i)=>{
+   if(a===correct[i])score++;
+  });
+
+  await sub.ref.update({
+   graded:true,
+   score,
+   total:correct.length
+  });
+
+  loadSubmissions();
+  alert(`تم التصحيح: ${score} / ${correct.length}`);
+
+ }catch(e){
+  alert(friendly(e));
+ }
 }
 </script>
 </body>
-</html>
+ </html>
