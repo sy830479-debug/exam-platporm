@@ -367,7 +367,7 @@ showMsg('authMsg',friendly(e),'error');
 isRegistering = false;
 }
 }
-try{
+
 async function login(){
 try{
 let username=$('loginUser').value.trim();
@@ -564,9 +564,7 @@ html+=`<div class="list-item"><b>${esc(x.title)}</b>${imgs.length?`<div class="g
 });
 $('studentCourses').innerHTML=html||'<p class="muted">لا توجد دورات متاحة حالياً.</p>';
 }catch(e){$('studentCourses').textContent=friendly(e)}
-}
-
-function studentHome(){
+}function studentHome(){
 ['studentExamsSection','studentNotesSection','studentCoursesSection','studentContactSection'].forEach(id=>$(id).classList.add('hidden'));
 $('studentHome').classList.remove('hidden');
 $('quizArea').classList.add('hidden');
@@ -615,7 +613,8 @@ let title=$('examTitle').value.trim(),duration=Number($('examDuration').value);
 if(!currentGroup)throw Error('اختر مجموعة أولاً.');
 if(!title||!duration||duration<1)throw Error('أدخل اسم الاختبار ومدة صحيحة.');
 let ref=await db.collection('exams').add({
-groupId:currentGroup,title,duration,questions:[],published:false,
+groupId:currentGroup,title,duration,questions:[],
+published:false,active:true,
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
 });
 currentExamId=ref.id;currentExam={title,duration};
@@ -664,13 +663,16 @@ clearQuestionFields();
 async function publishExam(){
 try{
 if(!questionBuffer.length)throw Error('أضف سؤالاً واحداً على الأقل.');
-await db.collection('exams').doc(currentExamId).update({published:true});
+await db.collection('exams').doc(currentExamId).update({published:true,active:true});
 alert('تم حفظ الاختبار ونشره.');
 backToGroupPage();
 }catch(e){alert(friendly(e))}
 }
 async function publishExisting(id,value){
-try{await db.collection('exams').doc(id).update({published:value});loadGroupExamsAdmin()}
+try{
+await db.collection('exams').doc(id).update({published:value,active:value});
+loadGroupExamsAdmin()
+}
 catch(e){alert(friendly(e))}
 }
 async function removeExam(id){
@@ -699,7 +701,10 @@ try{
 let id=$('studentGroup').value;
 $('studentGroupExams').innerHTML='';
 if(!id)return;
-let s=await db.collection('exams').where('groupId','==',id).where('published','==',true).get(),html='';
+let s=await db.collection('exams')
+.where('groupId','==',id)
+.where('published','==',true)
+.where('active','==',true).get(),html='';
 s.forEach(d=>{
 let x=d.data();
 html+=`<div class="list-item"><div class="row"><div><b>${esc(x.title)}</b><p class="muted">${(x.questions||[]).length} سؤال · ${x.duration} دقيقة</p></div><button class="teal" onclick="startExam('${d.id}')">بدء الاختبار</button></div></div>`;
@@ -740,10 +745,13 @@ quizQuestions.forEach((q,i)=>{if(Number(quizAnswers[i])===Number(q.correct))scor
 let total=quizQuestions.length,percent=Math.round(score/total*100);
 try{
 await db.collection('submissions').add({
-uid:currentUser.uid,studentName:currentProfile.name||currentProfile.username,
+studentUid:currentUser.uid,
+uid:currentUser.uid,
+studentName:currentProfile.name||currentProfile.username,
 examId:currentExamId,examTitle:currentExam.title,
 groupId:currentExam.groupId,year:String(currentProfile.year||''),
 score,total,percent,answers:quizAnswers,
+graded:false,
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
 });
 $('quizArea').innerHTML=`<h3>انتهى الاختبار</h3><div class="result">${score} من ${total}</div><p>النسبة: ${percent}%</p><button onclick="studentHome()">العودة للأقسام</button>`;
@@ -752,7 +760,7 @@ loadMyResults();
 }
 async function loadMyResults(){
 try{
-let s=await db.collection('submissions').where('uid','==',currentUser.uid).get(),html='';
+let s=await db.collection('submissions').where('studentUid','==',currentUser.uid).get(),html='';
 s.forEach(d=>{
 let x=d.data();
 html+=`<div class="list-item"><b>${esc(x.examTitle)}</b><p>النتيجة: ${x.score} من ${x.total} (${x.percent}%)</p></div>`;
@@ -764,16 +772,24 @@ async function loadResults(){
 try{
 let s=await db.collection('submissions').get(),html='';
 let y=$('filterYear').value,sem=$('filterSemester').value,subject=$('filterSubject').value;
+let groups=await db.collection('examGroups').get();
+let groupData={};
+groups.forEach(d=>groupData[d.id]=d.data());
+
 s.forEach(d=>{
 let x=d.data();
 if(y&&String(x.year)!==y)return;
 if(subject&&x.groupId!==subject)return;
+if(sem&&String(groupData[x.groupId]?.semester||'')!==sem)return;
 html+=`<div class="list-item"><div class="row"><div><b>${esc(x.studentName)}</b><p>${esc(x.examTitle)} · ${x.score}/${x.total} (${x.percent}%)</p></div><button class="danger" onclick="deleteSubmission('${d.id}')">حذف النتيجة</button></div></div>`;
 });
 $('resultsList').innerHTML=html||'<p class="muted">لا توجد نتائج مطابقة.</p>';
-let groups=await db.collection('examGroups').get(),select=$('filterSubject'),old=select.value;
+
+let select=$('filterSubject'),old=select.value;
 select.innerHTML='<option value="">كل المواد</option>';
-groups.forEach(d=>{let o=document.createElement('option');o.value=d.id;o.textContent=d.data().title;select.appendChild(o)});
+groups.forEach(d=>{
+let o=document.createElement('option');o.value=d.id;o.textContent=d.data().title;select.appendChild(o)
+});
 select.value=old;
 }catch(e){$('resultsList').textContent=friendly(e)}
 }
