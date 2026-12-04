@@ -369,7 +369,6 @@ let message=friendly(e);
 showMsg('authMsg',message+' | رمز الخطأ: '+(e.code||'غير معروف'),'error');
 }
 }
-<script>
 async function logout(){
 if(quizTimer)clearInterval(quizTimer);
 await auth.signOut();
