@@ -132,7 +132,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </div>
 <div id="loginForm">
 <h2 class="section-title">تسجيل الدخول</h2>
-<div class="field"><label>اسم المستخدم</label><input id="loginUser" autocomplete="username"></div>
+<div class="field"><label>اسم المستخدم أو البريد الإلكتروني</label><input id="loginUser" autocomplete="username"></div>
 <div class="field"><label>كلمة المرور</label><input id="loginPass" type="password" autocomplete="current-password"></div>
 <button onclick="login()">دخول</button>
 </div>
@@ -378,10 +378,28 @@ showAuth('login');
 }
 async function login(){
 try{
-let username=$('loginUser').value.trim(),password=$('loginPass').value;
-if(!username||!password)throw Error('أدخل اسم المستخدم وكلمة المرور.');
-await auth.signInWithEmailAndPassword(studentEmail(username),password);
-}catch(e){showMsg('authMsg',friendly(e),'error')}
+let username=$('loginUser').value.trim();
+let password=$('loginPass').value;
+
+if(!username||!password){
+throw Error('أدخل اسم المستخدم وكلمة المرور.');
+}
+
+let email=username.includes('@')
+? username.toLowerCase()
+: studentEmail(username);
+
+await auth.signInWithEmailAndPassword(email,password);
+
+}catch(e){
+let message=friendly(e);
+showMsg(
+'authMsg',
+message+' | رمز الخطأ: '+(e.code||'غير معروف'),
+'error'
+);
+}
+                          }
 }
 async function logout(){
 if(quizTimer)clearInterval(quizTimer);
